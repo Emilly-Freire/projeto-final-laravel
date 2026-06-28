@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('item', function (Blueprint $table) {
             $table->id();
+            $table->string('foto')->nullable();
             $table->unsignedBigInteger('tipo_id');
             $table->foreign('tipo_id')->references('id')->on('tipo_item');
             $table->string('nome')->nullable();
@@ -21,6 +22,8 @@ return new class extends Migration
             $table->date('data_cadastro');
             $table->string('local_achado');
             $table->string('nome_achador');
+            $table->string('funcao_achador');
+            $table->softDeletes();
             $table->timestamps();
         });
     }

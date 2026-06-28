@@ -4,6 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
+use App\Models\Item;
+use App\Models\TipoItem;
+use App\Http\Requests\ItemPerdidoRequest;
+use Illuminate\Support\Facades\Storage;
+
 class itemPerdidoController extends Controller
 {
     /**
@@ -11,7 +16,8 @@ class itemPerdidoController extends Controller
      */
     public function index()
     {
-        return view('item.index');
+        $items = Item::all();
+        return view('item.index', compact('items'));
     }
 
     /**
@@ -19,15 +25,35 @@ class itemPerdidoController extends Controller
      */
     public function create()
     {
-        return view('item.create');
+        $tipos = TipoItem::all();
+        return view('item.create', compact('tipos'));
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(ItemPerdidoRequest $request)
     {
-        return redirect->route('item.index');
+        $item = new Item();
+
+        $item->tipo_id = $request->tipo_id;
+        $item->nome = $request->nome;
+        $item->descricao = $request->descricao;
+        $item->local_achado = $request->local_achado;
+        $item->nome_achador = $request->nome_achador;
+        $item->funcao_achador = $request->funcao_achador;
+        $item->data_cadastro = $request->data_cadastro;
+        $item->status = true;
+
+        // Upload da foto
+        if ($request->hasFile('foto')) {
+            $caminho = $request->file('foto')->store('imagens', 'public');
+            $item->foto = $caminho;
+        }
+
+        $item->save();
+
+        return redirect()->route('item.index');
     }
 
     /**
@@ -49,7 +75,7 @@ class itemPerdidoController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(ItemPerdidoRequest $request, string $id)
     {
         return view('curso.update');
     }
