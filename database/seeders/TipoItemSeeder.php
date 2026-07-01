@@ -17,7 +17,7 @@ class TipoItemSeeder extends Seeder
     {
         $data = [
             ["nome" => 'Caderno'], //1
-            ["nome" => 'Carteira'], //2 
+            ["nome" => 'Carteira'], //2
             ["nome" => 'Chave'], //3
             ["nome" => 'Óculos'], //4
             ["nome" => 'Bolsa'], //5

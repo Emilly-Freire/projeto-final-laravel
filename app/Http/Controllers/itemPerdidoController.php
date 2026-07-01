@@ -16,7 +16,7 @@ class itemPerdidoController extends Controller
      */
     public function index()
     {
-        $items = Item::all();
+        $items = Item::where('status', true)->get();
         return view('item.index', compact('items'));
     }
 
@@ -61,7 +61,8 @@ class itemPerdidoController extends Controller
      */
     public function show(string $id)
     {
-        return view('item.show', ['id' => $id]);
+        $item = Item::find($id);
+        return view('item.show', compact('item'));
     }
 
     /**
@@ -69,7 +70,9 @@ class itemPerdidoController extends Controller
      */
     public function edit(string $id)
     {
-        return view('item.edit');
+        $item = Item::find($id);
+        $tipos = TipoItem::all();
+        return view('item.edit', compact('item', 'tipos'));
     }
 
     /**
@@ -77,7 +80,32 @@ class itemPerdidoController extends Controller
      */
     public function update(ItemPerdidoRequest $request, string $id)
     {
-        return view('curso.update');
+        $item = Item::find($id);
+
+        if ($item) {
+            $item->tipo_id = $request->tipo_id;
+            $item->nome = $request->nome;
+            $item->descricao = $request->descricao;
+            $item->data_cadastro = $request->data_cadastro;
+            $item->status = $request->status;
+
+            if ($request->hasFile('foto')) {
+                if ($item->foto) {
+                    Storage::disk('public')->delete($item->foto);
+                }
+
+                $caminho = $request->file('foto')->store('imagens', 'public');
+                $item->foto = $caminho;
+            }
+
+            $item->save();
+
+            if ($item->status == 0) {
+                return redirect()->route('entrega.create', ['item' => $item->id]);
+            }
+        }
+
+        return redirect()->route('item.index');
     }
 
     /**

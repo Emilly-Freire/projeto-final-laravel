@@ -26,22 +26,32 @@ class ItemPerdidoRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'required' => 'O preenchimento deste campo é obrigatório!',
-            'max' => 'Este campo possui tamanho máximo de :max caracteres!',
-            'min' => 'Este campo possui tamanho mínimo de :min caracteres!',
+            'tipo_id.required' => 'O tipo é obrigatório.',
+            'nome.required' => 'O nome é obrigatório.',
+            'descricao.required' => 'A descrição é obrigatória.',
+            'local_achado.required' => 'O local encontrado é obrigatório.',
+            'nome_achador.required' => 'O nome de quem encontrou é obrigatório.',
+            'data_cadastro.required' => 'A data é obrigatória.',
         ];
     }
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'tipo_id' => 'required|exists:tipo_item,id',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'nome' => 'required|min:3|max:100',
-            'descricao' => 'required|min:10|max:500',
-            'local_achado' => 'required|max:100',
-            'nome_achador' => 'required|max:100',
+            'foto' => 'nullable|image|max:2048',
+            'nome' => 'nullable|min:3|max:100',
+            'descricao' => 'nullable|min:10|max:500',
             'data_cadastro' => 'required|date',
+            'status' => 'nullable|boolean',
         ];
+
+        if ($this->isMethod('post')) {
+            $rules['local_achado'] = 'required|max:100';
+            $rules['nome_achador'] = 'required|max:100';
+            $rules['funcao_achador'] = 'required|max:100';
+        }
+
+        return $rules;
     }
 }

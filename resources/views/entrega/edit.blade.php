@@ -1,0 +1,58 @@
+@extends('template/main',
+    [
+        'titulo'=>"Sistema de Achados e Perdidos",
+        'cabecalho' => 'Editar informações da Entrega do Item',
+        'rota' => '',
+    ]
+)
+
+@section('conteudo')
+    <form action="{{ route('entrega.update', $entrega->id) }}" method="POST">
+        @csrf
+        @method('PUT')
+
+        <div class="mb-3">
+            <label>Nome do retirante</label>
+            <input type="text"
+                name="nome_retirante"
+                class="form-control"
+                value="{{ $entrega->nome_retirante }}">
+        </div>
+
+        <div class="mb-3">
+            <label>Documento (CPF)</label>
+            <input type="text"
+                name="documento_retirante"
+                class="form-control"
+                value="{{ $entrega->documento_retirante }}">
+        </div>
+
+        <div class="mb-3">
+            <label>Função do retirante</label>
+            <input type="text"
+                name="funcao_retirante"
+                class="form-control"
+                value="{{ $entrega->funcao_retirante }}">
+        </div>
+
+        <div class="mb-3">
+            <label>Data da retirada</label>
+            <input type="date"
+                name="data_retirada"
+                class="form-control"
+                value="{{ $entrega->data_retirada }}">
+        </div>
+
+        <div class="mb-3">
+            <label>Observação</label>
+            <textarea name="observacao"
+                    class="form-control">{{ $entrega->observacao }}</textarea>
+        </div>
+
+        <button class="btn btn-success">
+            Atualizar entrega
+        </button>
+
+    </form>
+
+@endsection

@@ -9,6 +9,16 @@
     <form action="{{ route('item.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $erro)
+                        <li>{{ $erro }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="mb-3">
             <label class="form-label">Foto do Item</label>
             <input
@@ -48,7 +58,7 @@
             >{{ old('descricao') }}</textarea>
         </div>
 
-        <<div class="mb-3">
+        <div class="mb-3">
             <label class="form-label">Data</label>
             <input
                 type="date"
@@ -79,7 +89,7 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Função de quem encontrou (Ex: Estudante TADS25)</label>
+            <label class="form-label">Função de quem encontrou (Ex: Estudante TADS25, Professora de Matemática, etc)</label>
             <input
                 type="text"
                 name="funcao_achador"

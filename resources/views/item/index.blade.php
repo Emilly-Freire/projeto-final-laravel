@@ -1,7 +1,7 @@
 @extends('template/main',
     [
         'titulo'=>"Sistema de Achados e Perdidos",
-        'cabecalho' => 'Lista de Itens',
+        'cabecalho' => 'Itens Perdidos',
         'rota' => 'item.create',
         'class' => App\Models\Item::class,
     ]
@@ -19,7 +19,15 @@
             @foreach($items as $i)
                 <tr>
                     <td>
-                        
+                        <div class="d-flex align-items-center">
+                            <img
+                                src="{{ asset('storage/'.$i->foto) }}"
+                                alt="Foto do item"
+                                class="rounded-circle me-2"
+                                width="80"
+                                height="80"
+                            >
+                        </div>
                     </td>
                     <td class="d-none d-md-table-cell">{{ $i->tipo->nome }}</td>
                     <td>

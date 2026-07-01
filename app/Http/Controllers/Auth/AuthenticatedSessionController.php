@@ -30,6 +30,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         PermissionController::loadPermissions(Auth::user()->role_id);
+        //dd(session('user_permissions'));
 
         return redirect()->intended(route('home', absolute: false));
     }
