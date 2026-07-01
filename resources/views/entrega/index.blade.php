@@ -10,7 +10,7 @@
     <table class="table align-middle caption-top table-striped">
         <thead>
             <th class="text-secondary">RETIRANTE</th>
-            <th class="d-none d-md-table-cell text-secondary">ITEM</th>
+            <th class="d-none d-md-table-cell text-secondary"></th>ITEM</th>
             <th class="d-none d-md-table-cell text-secondary">AÇÕES</th>
         </thead>
 
