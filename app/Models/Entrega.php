@@ -3,11 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
 use App\Models\Item;
 
-class Entrega extends Model
+class Entrega extends Model implements AuditableContract
 {
+    use SoftDeletes;
+    use \OwenIt\Auditing\Auditable;
+
     protected $table = 'entregas';
 
     protected $fillable = [
@@ -22,10 +27,5 @@ class Entrega extends Model
     public function item()
     {
         return $this->belongsTo(Item::class);
-    }
-
-    public function entrega()
-    {
-        return $this->hasOne(Entrega::class);
     }
 }

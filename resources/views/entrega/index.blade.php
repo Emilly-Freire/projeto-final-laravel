@@ -11,7 +11,6 @@
         <thead>
             <th class="text-secondary">RETIRANTE</th>
             <th class="d-none d-md-table-cell text-secondary">ITEM</th>
-            <th class="d-none d-md-table-cell text-secondary">DATA RETIRADA</th>
             <th class="d-none d-md-table-cell text-secondary">AÇÕES</th>
         </thead>
 
@@ -19,7 +18,6 @@
             @foreach($entregas as $e)
                 <tr>
                     <td>{{ $e->nome_retirante }}</td>
-                    <td class="d-none d-md-table-cell">{{ $e->item->tipo->nome }}</td>
                     <td class="d-none d-md-table-cell">{{ $e->data_retirada }}</td>
                     <td>
                         <a href="{{route('entrega.show', $e->id)}}">

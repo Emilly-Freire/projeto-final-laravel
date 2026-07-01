@@ -7,12 +7,17 @@
 )
 
 @section('conteudo')
-    <form action="{{ route('item.update', $item->id) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('item.update', $item->id) }}" method="POST" enctype="multipart/form-data" class="page-form">
         @csrf
         @method('PUT')
 
         <div class="mb-3">
             <label class="form-label">Foto do Item</label>
+            @if($item->foto)
+                <div class="mb-2">
+                    <img src="{{ asset('storage/' . $item->foto) }}" alt="Foto atual do item" class="img-thumbnail" style="max-width: 180px;">
+                </div>
+            @endif
             <input
                 type="file"
                 name="foto"
@@ -24,7 +29,7 @@
             <label class="form-label">Tipo de item</label>
             <select name="tipo_id" class="form-select">
                 @foreach($tipos as $tipo)
-                    <option value="{{ $tipo->id }}">
+                    <option value="{{ $tipo->id }}" {{ old('tipo_id', $item->tipo_id) == $tipo->id ? 'selected' : '' }}>
                         {{ $tipo->nome }}
                     </option>
                 @endforeach
@@ -37,7 +42,7 @@
                 type="text"
                 name="nome"
                 class="form-control"
-                value="{{ old('nome') }}"
+                value="{{ old('nome', $item->nome) }}"
             >
         </div>
 
@@ -47,7 +52,7 @@
                 name="descricao"
                 class="form-control"
                 rows="4"
-            >{{ old('descricao') }}</textarea>
+            >{{ old('descricao', $item->descricao) }}</textarea>
         </div>
 
         <div class="mb-3">
@@ -56,7 +61,7 @@
                 type="date"
                 name="data_cadastro"
                 class="form-control"
-                value="{{ old('data_cadastro') }}"
+                value="{{ old('data_cadastro', $item->data_cadastro) }}"
             >
         </div>
 
@@ -64,11 +69,11 @@
             <label class="form-label">Status do Item</label>
 
             <select name="status" class="form-select">
-                <option value="1" {{ $item->status ? 'selected' : '' }}>
+                <option value="1" {{ old('status', $item->status) == 1 ? 'selected' : '' }}>
                     Perdido
                 </option>
 
-                <option value="0" {{ !$item->status ? 'selected' : '' }}>
+                <option value="0" {{ old('status', $item->status) == 0 ? 'selected' : '' }}>
                     Achado / Entregue ao dono
                 </option>
             </select>

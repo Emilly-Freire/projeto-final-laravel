@@ -7,7 +7,7 @@
 )
 
 @section('conteudo')
-    <form action="{{ route('itemAchado.update', $item->id) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('itemAchado.update', $item->id) }}" method="POST" enctype="multipart/form-data" class="page-form">
         @csrf
         @method('PUT')
 
@@ -15,11 +15,11 @@
             <label class="form-label">Status do Item</label>
 
             <select name="status" class="form-select">
-                <option value="1" {{ $item->status ? 'selected' : '' }}>
+                <option value="1" {{ old('status', $item->status) == 1 ? 'selected' : '' }}>
                     Perdido
                 </option>
 
-                <option value="0" {{ !$item->status ? 'selected' : '' }}>
+                <option value="0" {{ old('status', $item->status) == 0 ? 'selected' : '' }}>
                     Achado / Entregue ao dono
                 </option>
             </select>

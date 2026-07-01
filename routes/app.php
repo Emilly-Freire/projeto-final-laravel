@@ -20,10 +20,6 @@ Route::resource('/entrega', EntregaController::class)
     ->except(['create', 'edit'])
     ->middleware(['auth', 'verified']);
 
-Route::get('/item/create', [itemPerdidoController::class, 'create'])->name('item.create');
-Route::get('/item/{item}/edit', [itemPerdidoController::class, 'edit'])->name('item.edit');
-Route::get('/item/{item}', [itemPerdidoController::class, 'show'])->name('item.show');
-
 Route::get('/entrega/{item}/create', [EntregaController::class, 'create'])->name('entrega.create')
     ->middleware(['auth', 'verified']);
 Route::get('/entrega/{entrega}/edit', [EntregaController::class, 'edit'])->name('entrega.edit')

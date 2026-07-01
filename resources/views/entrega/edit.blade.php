@@ -7,7 +7,7 @@
 )
 
 @section('conteudo')
-    <form action="{{ route('entrega.update', $entrega->id) }}" method="POST">
+    <form action="{{ route('entrega.update', $entrega->id) }}" method="POST" class="page-form">
         @csrf
         @method('PUT')
 
@@ -16,7 +16,7 @@
             <input type="text"
                 name="nome_retirante"
                 class="form-control"
-                value="{{ $entrega->nome_retirante }}">
+                value="{{ old('nome_retirante', $entrega->nome_retirante) }}">
         </div>
 
         <div class="mb-3">
@@ -24,7 +24,7 @@
             <input type="text"
                 name="documento_retirante"
                 class="form-control"
-                value="{{ $entrega->documento_retirante }}">
+                value="{{ old('documento_retirante', $entrega->documento_retirante) }}">
         </div>
 
         <div class="mb-3">
@@ -32,7 +32,7 @@
             <input type="text"
                 name="funcao_retirante"
                 class="form-control"
-                value="{{ $entrega->funcao_retirante }}">
+                value="{{ old('funcao_retirante', $entrega->funcao_retirante) }}">
         </div>
 
         <div class="mb-3">
@@ -40,13 +40,13 @@
             <input type="date"
                 name="data_retirada"
                 class="form-control"
-                value="{{ $entrega->data_retirada }}">
+                value="{{ old('data_retirada', $entrega->data_retirada) }}">
         </div>
 
         <div class="mb-3">
             <label>Observação</label>
             <textarea name="observacao"
-                    class="form-control">{{ $entrega->observacao }}</textarea>
+                    class="form-control">{{ old('observacao', $entrega->observacao) }}</textarea>
         </div>
 
         <button class="btn btn-success">

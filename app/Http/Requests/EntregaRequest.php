@@ -22,12 +22,18 @@ class EntregaRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'nome_retirante' => 'required|max:100',
             'documento_retirante' => 'required|max:30',
             'data_retirada' => 'required|date',
             'funcao_retirante' => 'required|max:100',
             'observacao' => 'nullable|max:500',
         ];
+
+        if ($this->isMethod('post')) {
+            $rules['item_id'] = 'required|exists:item,id';
+        }
+
+        return $rules;
     }
 }

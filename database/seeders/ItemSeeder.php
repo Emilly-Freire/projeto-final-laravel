@@ -15,15 +15,13 @@ class ItemSeeder extends Seeder
     public function run(): void
     {
         $data = [
-            ["tipo_id" => 1, "nome" => '', "descricao" => 'Caderno', "status" => false, "data_cadastro" => "17-06-2025", "local_achado" => 'Biblioteca', "nome_achador" => 'Eduarda Silva', "funcao_achador" => 'Estudante MEC24'],
-            ["tipo_id" => 2, "nome" => '', "descricao" => 'Carteira', "status" => false, "data_cadastro" => "19-06-2025", "local_achado" => 'Quadra', "nome_achador" => 'Carlos Alberto', "funcao_achador" => 'Funcionário de atendimento'],
-            ["tipo_id" => 3, "nome" => '', "descricao" => 'Chave', "status" => false, "data_cadastro" => "15-06-2025", "local_achado" => 'Laboratório de Informatica', "nome_achador" => 'Maria Oliveira', "funcao_achador" => 'Professora de Matemática'],
-            ["tipo_id" => 4, "nome" => '', "descricao" => 'Óculos', "status" => false, "data_cadastro" => "14-06-2025", "local_achado" => 'Laboratório de Química', "nome_achador" => 'João Santos', "funcao_achador" => 'Estudante de PROD24'],
-            ["tipo_id" => 2, "nome" => '', "descricao" => 'Carteira', "status" => true, "data_cadastro" => "20-06-2025", "local_achado" => 'Sala 1', "nome_achador" => 'Ana Costa', "funcao_achador" => 'Funcionária da limpeza'],
-            ["tipo_id" => 3, "nome" => '', "descricao" => 'Chave', "status" => true, "data_cadastro" => "15-06-2025", "local_achado" => 'Laboratório de Informatica', "nome_achador" => 'Maria Oliveira', "funcao_achador" => 'Professora de Matemática'],
-            ["tipo_id" => 4, "nome" => '', "descricao" => 'Óculos', "status" => true, "data_cadastro" => "19-06-2025", "local_achado" => 'Auditório', "nome_achador" => 'Carla Rodrigues', "funcao_achador" => 'Funcionária de atendimento'],
-        ];
+            ["foto" => "imagens/1XJDdyaSA81AkEJQQeYWGKslUunMmSgSZa4ihzsJ.jpg", "tipo_id" => 1, "nome" => '', "descricao" => 'Caderno', "status" => false, "data_cadastro" => "2025-06-16", "local_achado" => 'Biblioteca', "nome_achador" => 'Eduarda Silva', "funcao_achador" => 'Estudante MEC24'],
+            ["foto" => "imagens/gj2LDPeNq2cWNfW5g8bobb1eVPBPYDGVenOJPRU8.webp", "tipo_id" => 2, "nome" => '', "descricao" => 'Carteira', "status" => false, "data_cadastro" => "2025-06-15", "local_achado" => 'Quadra', "nome_achador" => 'Carlos Alberto', "funcao_achador" => 'Funcionário de atendimento'],
+            ["foto" => "imagens/nAIH71eOG8C5YU4ABeM8A03mqzD30wjfjq89ZKls.webp", "tipo_id" => 3, "nome" => '', "descricao" => 'Chave', "status" => false, "data_cadastro" => "2025-06-15", "local_achado" => 'Laboratório de Informatica', "nome_achador" => 'Maria Oliveira', "funcao_achador" => 'Professora de Matemática'],
+            ["foto" => "imagens/BT8TDtqMPSrWMQFnhWhrMkyybU29KGpnHkzZ8Tsa.jpg", "tipo_id" => 4, "nome" => '', "descricao" => 'Óculos', "status" => false, "data_cadastro" => "2025-06-14", "local_achado" => 'Laboratório de Química', "nome_achador" => 'João Santos', "funcao_achador" => 'Estudante de PROD24'],
+            ["foto" => "imagens/ppFakjSc1Rr3C65YFGtrbsg7f5vF71g98bC315vy.png", "tipo_id" => 4, "nome" => '', "descricao" => 'Óculos', "status" => true, "data_cadastro" => "2025-06-14", "local_achado" => 'Laboratório de Química', "nome_achador" => 'Laura Mendes', "funcao_achador" => 'Estudante de MAMB26'],
 
+        ];
         DB::table('item')->insert($data);
 
     }

@@ -2,21 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
-use App\Models\Item;
-use App\Models\TipoItem;
+use App\Services\ItemService;
 use App\Http\Requests\ItemPerdidoRequest;
-use Illuminate\Support\Facades\Storage;
 
 class itemPerdidoController extends Controller
 {
+    use AuthorizesRequests;
+
+    public function __construct(private ItemService $itemService) {}
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $items = Item::where('status', true)->get();
+        $this->authorize('viewAny', \App\Models\Item::class);
+
+        $items = $this->itemService->listarPerdidos();
         return view('item.index', compact('items'));
     }
 
@@ -25,7 +29,9 @@ class itemPerdidoController extends Controller
      */
     public function create()
     {
-        $tipos = TipoItem::all();
+        $this->authorize('create', \App\Models\Item::class);
+
+        $tipos = $this->itemService->listarTipos();
         return view('item.create', compact('tipos'));
     }
 
@@ -34,24 +40,12 @@ class itemPerdidoController extends Controller
      */
     public function store(ItemPerdidoRequest $request)
     {
-        $item = new Item();
+        $this->authorize('create', \App\Models\Item::class);
 
-        $item->tipo_id = $request->tipo_id;
-        $item->nome = $request->nome;
-        $item->descricao = $request->descricao;
-        $item->local_achado = $request->local_achado;
-        $item->nome_achador = $request->nome_achador;
-        $item->funcao_achador = $request->funcao_achador;
-        $item->data_cadastro = $request->data_cadastro;
-        $item->status = true;
-
-        // Upload da foto
-        if ($request->hasFile('foto')) {
-            $caminho = $request->file('foto')->store('imagens', 'public');
-            $item->foto = $caminho;
-        }
-
-        $item->save();
+        $this->itemService->criar(
+            $request->validated(),
+            $request->file('foto')
+        );
 
         return redirect()->route('item.index');
     }
@@ -61,7 +55,10 @@ class itemPerdidoController extends Controller
      */
     public function show(string $id)
     {
-        $item = Item::find($id);
+        $item = $this->itemService->buscar($id);
+
+        $this->authorize('view', $item);
+
         return view('item.show', compact('item'));
     }
 
@@ -70,8 +67,11 @@ class itemPerdidoController extends Controller
      */
     public function edit(string $id)
     {
-        $item = Item::find($id);
-        $tipos = TipoItem::all();
+        $item = $this->itemService->buscar($id);
+
+        $this->authorize('update', $item);
+
+        $tipos = $this->itemService->listarTipos();
         return view('item.edit', compact('item', 'tipos'));
     }
 
@@ -80,29 +80,18 @@ class itemPerdidoController extends Controller
      */
     public function update(ItemPerdidoRequest $request, string $id)
     {
-        $item = Item::find($id);
+        $item = $this->itemService->buscar($id);
 
-        if ($item) {
-            $item->tipo_id = $request->tipo_id;
-            $item->nome = $request->nome;
-            $item->descricao = $request->descricao;
-            $item->data_cadastro = $request->data_cadastro;
-            $item->status = $request->status;
+        $this->authorize('update', $item);
 
-            if ($request->hasFile('foto')) {
-                if ($item->foto) {
-                    Storage::disk('public')->delete($item->foto);
-                }
+        $item = $this->itemService->atualizar(
+            $item,
+            $request->validated(),
+            $request->file('foto')
+        );
 
-                $caminho = $request->file('foto')->store('imagens', 'public');
-                $item->foto = $caminho;
-            }
-
-            $item->save();
-
-            if ($item->status == 0) {
-                return redirect()->route('entrega.create', ['item' => $item->id]);
-            }
+        if ($item->status == 0) {
+            return redirect()->route('entrega.create', ['item' => $item->id]);
         }
 
         return redirect()->route('item.index');
@@ -113,11 +102,12 @@ class itemPerdidoController extends Controller
      */
     public function destroy(string $id)
     {
-        $item = Item::find($id);
+        $item = $this->itemService->buscar($id);
 
-        if (isset($item)) {
-            $item->delete();
-            return redirect()->route('item.index');
-        }
+        $this->authorize('delete', $item);
+
+        $this->itemService->excluir($item);
+
+        return redirect()->route('item.index');
     }
 }

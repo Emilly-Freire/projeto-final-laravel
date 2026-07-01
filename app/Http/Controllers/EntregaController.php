@@ -2,20 +2,28 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\EntregaRequest;
 use Illuminate\Http\Request;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
+use App\Http\Requests\EntregaRequest;
 use App\Models\Entrega;
 use App\Models\Item;
+use App\Services\EntregaService;
 
 class EntregaController extends Controller
 {
+    use AuthorizesRequests;
+
+    public function __construct(private EntregaService $entregaService) {}
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $entregas = Entrega::with('item.tipo')->get();
+        $this->authorize('viewAny', Entrega::class);
+
+        $entregas = $this->entregaService->listar();
 
         return view('entrega.index', compact('entregas'));
     }
@@ -25,6 +33,8 @@ class EntregaController extends Controller
      */
     public function create(string $id)
     {
+        $this->authorize('create', Entrega::class);
+
         $item = Item::findOrFail($id);
 
         return view('entrega.create', compact('item'));
@@ -35,19 +45,11 @@ class EntregaController extends Controller
      */
     public function store(EntregaRequest $request)
     {
+        $this->authorize('create', Entrega::class);
+
         $item = Item::findOrFail($request->item_id);
 
-        Entrega::create([
-            'item_id' => $item->id,
-            'nome_retirante' => $request->nome_retirante,
-            'documento_retirante' => $request->documento_retirante,
-            'data_retirada' => $request->data_retirada,
-            'funcao_retirante' => $request->funcao_retirante,
-            'observacao' => $request->observacao,
-        ]);
-
-        $item->status = false;
-        $item->save();
+        $this->entregaService->criarParaItem($item, $request->validated());
 
         return redirect()->route('itemAchado.index');
     }
@@ -57,6 +59,8 @@ class EntregaController extends Controller
      */
     public function show(Entrega $entrega)
     {
+        $this->authorize('view', $entrega);
+
         return view('entrega.show', compact('entrega'));
     }
 
@@ -65,15 +69,20 @@ class EntregaController extends Controller
      */
     public function edit(Entrega $entrega)
     {
+        $this->authorize('update', $entrega);
+
         return view('entrega.edit', compact('entrega'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Entrega $entrega)
+    public function update(EntregaRequest $request, Entrega $entrega)
     {
-        $entrega->update($request->all());
+        $this->authorize('update', $entrega);
+
+        $this->entregaService->atualizar($entrega, $request->validated());
+
         return redirect()->route('entrega.index');
     }
 
@@ -82,11 +91,16 @@ class EntregaController extends Controller
      */
     public function destroy(Entrega $entrega)
     {
-        $item = $entrega->item;
-        $item->status = true;
-        $item->save();
+        if ($entrega->item) {
+            $entrega->item->update([
+                'status' => true
+            ]);
+        }
 
         $entrega->delete();
-        return redirect()->route('entrega.index');
+
+        return redirect()
+            ->route('entrega.index')
+            ->with('success', 'Entrega excluída com sucesso.');
     }
 }

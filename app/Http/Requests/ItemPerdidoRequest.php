@@ -41,7 +41,7 @@ class ItemPerdidoRequest extends FormRequest
             'tipo_id' => 'required|exists:tipo_item,id',
             'foto' => 'nullable|image|max:2048',
             'nome' => 'nullable|min:3|max:100',
-            'descricao' => 'nullable|min:10|max:500',
+            'descricao' => 'nullable|min:0|max:500',
             'data_cadastro' => 'required|date',
             'status' => 'nullable|boolean',
         ];
