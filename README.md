@@ -56,3 +56,29 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Login com Google
+
+O login e o cadastro com Google usam Laravel Socialite. Para habilitá-los:
+
+1. No Google Cloud Console, crie um cliente OAuth do tipo **Aplicativo da Web**.
+2. Adicione `http://localhost:8000` como origem JavaScript autorizada e `http://localhost:8000/auth/google/callback` como URI de redirecionamento autorizada.
+3. Copie o ID e o segredo do cliente para o `.env`:
+
+   ```dotenv
+   APP_URL=http://localhost:8000
+   GOOGLE_CLIENT_ID=seu-client-id
+   GOOGLE_CLIENT_SECRET=seu-client-secret
+   GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
+   ```
+
+4. Execute as migrations e os seeders do projeto. Para bancos já inicializados, crie as permissões do novo papel:
+
+   ```bash
+   php artisan migrate
+   php artisan db:seed --class=RoleSeeder
+   php artisan db:seed --class=PermissionSeeder
+   php artisan config:clear
+   ```
+
+Contas criadas pelo Google recebem o papel `USER`, que não tem permissões administrativas. Contas já existentes com o mesmo e-mail não são vinculadas automaticamente; entre usando o método de cadastro original.

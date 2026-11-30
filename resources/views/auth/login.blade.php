@@ -44,4 +44,14 @@
             </x-primary-button>
         </div>
     </form>
+
+    <div class="my-4 flex items-center gap-3">
+        <div class="h-px flex-1 bg-gray-200"></div>
+        <span class="text-sm text-gray-500">ou</span>
+        <div class="h-px flex-1 bg-gray-200"></div>
+    </div>
+
+    <a href="{{ route('google.redirect') }}" class="flex w-full items-center justify-center rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+        Entrar com Google
+    </a>
 </x-guest-layout>
