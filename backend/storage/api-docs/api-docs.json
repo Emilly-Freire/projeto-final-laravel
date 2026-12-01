@@ -1,0 +1,366 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Sistema de Achados e Perdidos API",
+    "version": "1.0.0",
+    "description": "API do sistema de achados e perdidos. A autenticação da SPA usa a sessão Laravel obtida pelo login Google."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000",
+      "description": "Ambiente local"
+    }
+  ],
+  "tags": [
+    { "name": "Autenticação" },
+    { "name": "Itens" },
+    { "name": "Endereços" }
+  ],
+  "paths": {
+    "/auth/google": {
+      "get": {
+        "tags": ["Autenticação"],
+        "summary": "Iniciar login com Google",
+        "description": "Redireciona o navegador para o provedor Google OAuth.",
+        "responses": {
+          "302": { "description": "Redirecionamento para o Google." }
+        }
+      }
+    },
+    "/api/v1/login": {
+      "post": {
+        "tags": ["Autenticação"],
+        "summary": "Entrar com e-mail e senha",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Sessão iniciada." },
+          "422": { "description": "Credenciais inválidas ou limite de tentativas atingido." }
+        }
+      }
+    },
+    "/api/v1/register": {
+      "post": {
+        "tags": ["Autenticação"],
+        "summary": "Criar conta com e-mail e senha",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Conta criada e sessão iniciada." },
+          "422": { "description": "Dados inválidos ou e-mail já cadastrado." }
+        }
+      }
+    },
+    "/api/v1/user": {
+      "get": {
+        "tags": ["Autenticação"],
+        "summary": "Consultar usuário autenticado",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Usuário da sessão atual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "integer" },
+                        "name": { "type": "string" },
+                        "email": { "type": "string", "format": "email" },
+                        "role": { "type": "string", "enum": ["USER", "ADMIN"] }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Não autenticado." }
+        }
+      }
+    },
+    "/api/v1/logout": {
+      "post": {
+        "tags": ["Autenticação"],
+        "summary": "Encerrar sessão",
+        "description": "Requer o cookie XSRF-TOKEN enviado no cabeçalho X-XSRF-TOKEN.",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-XSRF-TOKEN",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Sessão encerrada." },
+          "401": { "description": "Não autenticado." }
+        }
+      }
+    },
+    "/api/v1/items": {
+      "get": {
+        "tags": ["Itens"],
+        "summary": "Listar itens perdidos e achados",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": { "type": "string", "enum": ["lost", "found"] },
+            "description": "Filtra por itens perdidos ou achados."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de itens.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "integer" },
+                          "nome": { "type": "string", "nullable": true },
+                          "descricao": { "type": "string", "nullable": true },
+                          "status": { "type": "boolean" },
+                          "data_cadastro": { "type": "string", "format": "date" },
+                          "local_achado": { "type": "string" },
+                          "tipo": { "type": "string", "nullable": true },
+                          "foto_url": { "type": "string", "nullable": true }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Não autenticado." }
+        }
+      },
+      "post": {
+        "tags": ["Itens"],
+        "summary": "Cadastrar item",
+        "description": "Requer sessão autenticada com papel ADMIN e cookie XSRF-TOKEN.",
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": { "$ref": "#/components/schemas/ItemInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Item cadastrado." },
+          "401": { "description": "Não autenticado." },
+          "403": { "description": "Apenas administradores podem cadastrar itens." },
+          "422": { "description": "Dados inválidos." }
+        }
+      }
+    },
+    "/api/v1/items/{item}": {
+      "put": {
+        "tags": ["Itens"],
+        "summary": "Editar item",
+        "description": "Apenas administradores podem editar itens.",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": { "$ref": "#/components/schemas/ItemInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Item atualizado." },
+          "401": { "description": "Não autenticado." },
+          "403": { "description": "Apenas administradores podem editar itens." },
+          "404": { "description": "Item não encontrado." },
+          "422": { "description": "Dados inválidos." }
+        }
+      },
+      "delete": {
+        "tags": ["Itens"],
+        "summary": "Excluir item",
+        "description": "Apenas administradores podem excluir itens.",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Item excluído." },
+          "401": { "description": "Não autenticado." },
+          "403": { "description": "Apenas administradores podem excluir itens." },
+          "404": { "description": "Item não encontrado." }
+        }
+      }
+    },
+    "/api/v1/types": {
+      "get": {
+        "tags": ["Itens"],
+        "summary": "Listar tipos de item",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Tipos disponíveis para os itens.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/TipoItem" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Não autenticado." }
+        }
+      }
+    },
+    "/api/v1/cep/{cep}": {
+      "get": {
+        "tags": ["Endereços"],
+        "summary": "Consultar CEP pela ViaCEP",
+        "description": "O backend consulta a ViaCEP e devolve os dados do endereço.",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cep",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[0-9-]+$" },
+            "example": "01001000"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Endereço encontrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "$ref": "#/components/schemas/Endereco" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "CEP não encontrado." },
+          "422": { "description": "CEP inválido." },
+          "502": { "description": "Serviço ViaCEP indisponível." }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LoginInput": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "format": "password" }
+        }
+      },
+      "RegisterInput": {
+        "type": "object",
+        "required": ["name", "email", "password", "password_confirmation"],
+        "properties": {
+          "name": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "format": "password" },
+          "password_confirmation": { "type": "string", "format": "password" }
+        }
+      },
+      "TipoItem": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "nome": { "type": "string" }
+        }
+      },
+      "ItemInput": {
+        "type": "object",
+        "required": [
+          "tipo_id",
+          "status",
+          "data_cadastro",
+          "local_achado",
+          "nome_achador",
+          "funcao_achador"
+        ],
+        "properties": {
+          "tipo_id": { "type": "integer" },
+          "nome": { "type": "string", "nullable": true },
+          "descricao": { "type": "string", "nullable": true },
+          "status": { "type": "boolean" },
+          "data_cadastro": { "type": "string", "format": "date" },
+          "local_achado": { "type": "string" },
+          "nome_achador": { "type": "string" },
+          "funcao_achador": { "type": "string" },
+          "foto": { "type": "string", "format": "binary" }
+        }
+      },
+      "Endereco": {
+        "type": "object",
+        "properties": {
+          "cep": { "type": "string" },
+          "logradouro": { "type": "string" },
+          "complemento": { "type": "string" },
+          "bairro": { "type": "string" },
+          "localidade": { "type": "string" },
+          "uf": { "type": "string" }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "laravel_session"
+      }
+    }
+  }
+}
