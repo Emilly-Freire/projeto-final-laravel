@@ -4,7 +4,11 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
+<<<<<<< HEAD:backend/composer.lock
     "content-hash": "1e49b44620b5d9af85eb7404607a2b62",
+=======
+    "content-hash": "9dbb77e07a4a53f8cae6ad141fe800f2",
+>>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77:composer.lock
     "packages": [
         {
             "name": "brick/math",
@@ -660,7 +664,12 @@
                 "issues": "https://github.com/googleapis/php-jwt/issues",
                 "source": "https://github.com/googleapis/php-jwt/tree/v7.2.2"
             },
+<<<<<<< HEAD:backend/composer.lock
             "time": "2026-11-17T00:25:19+00:00"
+=======
+            "time": "2026-11-17T00:25:19+00:00",
+            "published-time": "2026-11-17T19:16:00+00:00"
+>>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77:composer.lock
         },
         {
             "name": "fruitcake/php-cors",
@@ -1690,7 +1699,12 @@
                 "issues": "https://github.com/laravel/socialite/issues",
                 "source": "https://github.com/laravel/socialite"
             },
+<<<<<<< HEAD:backend/composer.lock
             "time": "2026-08-31T13:49:19+00:00"
+=======
+            "time": "2026-08-31T13:49:19+00:00",
+            "published-time": "2026-09-01T13:31:15+00:00"
+>>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77:composer.lock
         },
         {
             "name": "laravel/tinker",
@@ -2212,7 +2226,12 @@
                 "issues": "https://github.com/thephpleague/oauth1-client/issues",
                 "source": "https://github.com/thephpleague/oauth1-client/tree/v1.12.0"
             },
+<<<<<<< HEAD:backend/composer.lock
             "time": "2026-09-19T05:12:51+00:00"
+=======
+            "time": "2026-09-19T05:12:51+00:00",
+            "published-time": "2026-09-19T05:15:31+00:00"
+>>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77:composer.lock
         },
         {
             "name": "league/uri",
@@ -3058,7 +3077,12 @@
                 "issues": "https://github.com/paragonie/constant_time_encoding/issues",
                 "source": "https://github.com/paragonie/constant_time_encoding"
             },
+<<<<<<< HEAD:backend/composer.lock
             "time": "2026-11-18T13:55:22+00:00"
+=======
+            "time": "2026-11-18T13:55:22+00:00",
+            "published-time": "2026-11-18T13:55:46+00:00"
+>>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77:composer.lock
         },
         {
             "name": "phpoption/phpoption",
@@ -3249,6 +3273,7 @@
                     "type": "tidelift"
                 }
             ],
+<<<<<<< HEAD:backend/composer.lock
             "time": "2026-11-20T07:41:04+00:00"
         },
         {
@@ -3297,6 +3322,10 @@
                 "source": "https://github.com/phpstan/phpdoc-parser/tree/2.5.1"
             },
             "time": "2026-11-28T13:46:42+00:00"
+=======
+            "time": "2026-11-20T07:41:04+00:00",
+            "published-time": "2026-11-20T07:46:17+00:00"
+>>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77:composer.lock
         },
         {
             "name": "psr/clock",
@@ -5683,7 +5712,12 @@
                     "type": "tidelift"
                 }
             ],
+<<<<<<< HEAD:backend/composer.lock
             "time": "2026-09-25T15:50:05+00:00"
+=======
+            "time": "2026-09-25T15:50:05+00:00",
+            "published-time": "2026-09-30T10:23:32+00:00"
+>>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77:composer.lock
         },
         {
             "name": "symfony/polyfill-php84",
@@ -9492,5 +9526,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Role;
 use App\Models\User;
 use App\Models\Role;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -31,7 +32,11 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+<<<<<<< HEAD:backend/database/factories/UserFactory.php
             'role_id' => fn () => Role::query()->firstOrCreate(['name' => 'USER'])->id,
+=======
+            'role_id' => Role::firstOrCreate(['name' => 'USER'])->id,
+>>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77:database/factories/UserFactory.php
         ];
     }
 

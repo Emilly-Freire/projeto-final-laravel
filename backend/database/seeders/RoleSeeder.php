@@ -2,10 +2,12 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Role;
+<<<<<<< HEAD:backend/database/seeders/RoleSeeder.php
+=======
 use Illuminate\Database\Seeder;
 
-use App\Models\Role;
+>>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77:database/seeders/RoleSeeder.php
 class RoleSeeder extends Seeder
 {
     /**
@@ -13,7 +15,12 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
+<<<<<<< HEAD:backend/database/seeders/RoleSeeder.php
         Role::query()->firstOrCreate(['name' => 'ADMIN']);
         Role::query()->firstOrCreate(['name' => 'USER']);
+=======
+        Role::firstOrCreate(['name' => 'ADMIN']);
+        Role::firstOrCreate(['name' => 'USER']);
+>>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77:database/seeders/RoleSeeder.php
     }
 }

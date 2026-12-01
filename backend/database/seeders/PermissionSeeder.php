@@ -2,10 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Resource;
+use App\Models\Role;
 use Illuminate\Database\Seeder;
-
-use App\Models\Permission;
 use Illuminate\Support\Facades\DB;
 
 class PermissionSeeder extends Seeder
@@ -15,21 +14,45 @@ class PermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        $data = [
-            ["role_id" => 1, "resource_id" => 1, "permission" => true],
-            ["role_id" => 1, "resource_id" => 2, "permission" => true],
-            ["role_id" => 1, "resource_id" => 3, "permission" => true],
-            ["role_id" => 1, "resource_id" => 4, "permission" => true],
-            ["role_id" => 1, "resource_id" => 5, "permission" => true],
-            ["role_id" => 1, "resource_id" => 6, "permission" => true],
-            ["role_id" => 1, "resource_id" => 7, "permission" => true],
-            ["role_id" => 1, "resource_id" => 8, "permission" => true],
-            ["role_id" => 1, "resource_id" => 9, "permission" => true],
-            ["role_id" => 1, "resource_id" => 10, "permission" => true],
-            ["role_id" => 1, "resource_id" => 11, "permission" => true],
-            ["role_id" => 1, "resource_id" => 12, "permission" => true],
-            ["role_id" => 1, "resource_id" => 13, "permission" => true],
+        $resources = [
+            'item.index',
+            'item.create',
+            'item.show',
+            'item.edit',
+            'item.delete',
+            'itemAchado.index',
+            'itemAchado.edit',
+            'itemAchado.show',
+            'entrega.index',
+            'entrega.create',
+            'entrega.show',
+            'entrega.edit',
+            'entrega.delete',
         ];
-        DB::table('permissions')->insert($data);
+
+        $userResources = [
+            'item.index',
+            'item.create',
+            'item.show',
+            'itemAchado.index',
+            'itemAchado.show',
+        ];
+
+        $adminRoleId = Role::where('name', 'ADMIN')->firstOrFail()->id;
+        $userRoleId = Role::where('name', 'USER')->firstOrFail()->id;
+
+        foreach (Resource::whereIn('name', $resources)->get() as $resource) {
+            DB::table('permissions')->updateOrInsert(
+                ['role_id' => $adminRoleId, 'resource_id' => $resource->id],
+                ['permission' => true]
+            );
+        }
+
+        foreach (Resource::whereIn('name', $userResources)->get() as $resource) {
+            DB::table('permissions')->updateOrInsert(
+                ['role_id' => $userRoleId, 'resource_id' => $resource->id],
+                ['permission' => true]
+            );
+        }
     }
 }
