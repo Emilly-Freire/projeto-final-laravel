@@ -11,13 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-<<<<<<< HEAD:backend/app/Models/User.php
-use App\Models\Role;
-
 #[Fillable(['name', 'email', 'password', 'role_id', 'google_id', 'email_verified_at'])]
-=======
-#[Fillable(['name', 'email', 'email_verified_at', 'password', 'role_id', 'google_id'])]
->>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77:app/Models/User.php
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

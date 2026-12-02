@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -33,7 +35,7 @@ class GoogleAuthTest extends TestCase
         $this->assertNotSame('ADMIN', $user->role->name);
         $this->assertSame('google-user-123', $user->google_id);
         $this->assertNotNull($user->email_verified_at);
-        $response->assertRedirect(route('home', absolute: false));
+        $response->assertRedirect(config('services.frontend.url'));
     }
 
     public function test_google_callback_does_not_take_over_an_existing_email_account(): void
@@ -53,8 +55,7 @@ class GoogleAuthTest extends TestCase
 
         $this->assertGuest();
         $this->assertDatabaseCount('users', 1);
-        $response->assertRedirect(route('login'));
-        $response->assertSessionHasErrors('email');
+        $response->assertRedirect(rtrim(config('services.frontend.url'), '/').'/?auth_error=account_conflict');
     }
 
     public function test_google_callback_logs_in_an_existing_google_account(): void
@@ -75,7 +76,7 @@ class GoogleAuthTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
         $this->assertDatabaseCount('users', 1);
-        $response->assertRedirect(route('home', absolute: false));
+        $response->assertRedirect(config('services.frontend.url'));
     }
 
     public function test_google_callback_rejects_an_unverified_email(): void
@@ -91,8 +92,23 @@ class GoogleAuthTest extends TestCase
 
         $this->assertGuest();
         $this->assertDatabaseCount('users', 0);
-        $response->assertRedirect(route('login'));
-        $response->assertSessionHasErrors('email');
+        $response->assertRedirect(rtrim(config('services.frontend.url'), '/').'/?auth_error=unverified_email');
+    }
+
+    public function test_google_callback_is_registered_once_on_the_session_controller(): void
+    {
+        $this->assertSame(
+            AuthenticatedSessionController::class.'@handleGoogleCallback',
+            Route::getRoutes()->getByName('google.callback')->getActionName(),
+        );
+    }
+
+    public function test_google_login_cancellation_returns_to_the_frontend(): void
+    {
+        $response = $this->get(route('google.callback', ['error' => 'access_denied']));
+
+        $this->assertGuest();
+        $response->assertRedirect(rtrim(config('services.frontend.url'), '/').'/?auth_error=cancelled');
     }
 
     private function mockGoogleUser(array $attributes): void

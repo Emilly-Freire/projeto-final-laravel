@@ -72,27 +72,24 @@ Novas contas recebem o papel `USER`. Usuários autenticados podem visualizar os 
    php artisan config:clear
    ```
 
-<<<<<<< HEAD
 O seeder não cria uma conta de demonstração por padrão. Se configurar `SEED_USER_EMAIL` e `SEED_USER_PASSWORD`, essa conta será criada como `USER`, nunca como administradora.
 
-   ## Endpoints iniciais
+## Endpoints iniciais
 
-   - `GET /api/v1/user` — usuário autenticado
-   - `POST /api/v1/login` — login com e-mail e senha
-   - `POST /api/v1/register` — cadastro com e-mail e senha
-   - `POST /api/v1/logout` — encerra a sessão
-   - `GET /api/v1/items` — lista itens; aceita `?status=lost` ou `?status=found`
-   - `POST /api/v1/items` — cadastra item
-   - `PUT /api/v1/items/{id}` — edita item
-   - `DELETE /api/v1/items/{id}` — exclui item
-   - `GET /api/v1/types` — tipos de item
-   - `GET /api/v1/cep/{cep}` — consulta a ViaCEP
+- `GET /api/v1/user` — usuário autenticado
+- `POST /api/v1/login` — login com e-mail e senha
+- `POST /api/v1/register` — cadastro com e-mail e senha
+- `POST /api/v1/logout` — encerra a sessão
+- `GET /api/v1/items` — lista itens; aceita `?status=lost` ou `?status=found`
+- `POST /api/v1/items` — cadastra item
+- `PUT /api/v1/items/{id}` — edita item
+- `DELETE /api/v1/items/{id}` — exclui item
+- `GET /api/v1/types` — tipos de item
+- `GET /api/v1/cep/{cep}` — consulta a ViaCEP
 
-   Na tela inicial do frontend, escolha entrar com e-mail/senha, criar uma conta ou continuar com Google.
+Na tela inicial do frontend, escolha entrar com e-mail/senha, criar uma conta ou continuar com Google.
 
-   Com o backend em execução, abra `http://localhost:8000/api/documentation` para explorar a API no Swagger UI.
-=======
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Com o backend em execução, abra `http://localhost:8000/api/documentation` para explorar a API no Swagger UI.
 
 ## Login com Google
 
@@ -119,4 +116,3 @@ O login e o cadastro com Google usam Laravel Socialite. Para habilitá-los:
    ```
 
 Contas criadas pelo Google recebem o papel `USER`, que não tem permissões administrativas. Contas já existentes com o mesmo e-mail não são vinculadas automaticamente; entre usando o método de cadastro original.
->>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77

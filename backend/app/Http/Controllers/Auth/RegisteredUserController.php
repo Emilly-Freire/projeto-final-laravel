@@ -3,10 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-<<<<<<< HEAD:backend/app/Http/Controllers/Auth/RegisteredUserController.php
-=======
 use App\Http\Controllers\PermissionController;
->>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77:app/Http/Controllers/Auth/RegisteredUserController.php
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -45,11 +42,7 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-<<<<<<< HEAD:backend/app/Http/Controllers/Auth/RegisteredUserController.php
             'role_id' => Role::query()->firstOrCreate(['name' => 'USER'])->id,
-=======
-            'role_id' => Role::firstOrCreate(['name' => 'USER'])->id,
->>>>>>> f3e50c06230944976804a9a5f501a905e1c4bd77:app/Http/Controllers/Auth/RegisteredUserController.php
         ]);
 
         event(new Registered($user));
