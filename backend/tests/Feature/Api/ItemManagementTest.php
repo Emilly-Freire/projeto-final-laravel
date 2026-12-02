@@ -70,6 +70,8 @@ class ItemManagementTest extends TestCase
             'status' => true,
             'data_cadastro' => '2026-11-30',
             'local_achado' => 'Biblioteca',
+            'latitude' => -25.5861102,
+            'longitude' => -48.5654793,
             'nome_achador' => 'Maria Silva',
             'funcao_achador' => 'Estudante',
         ];
@@ -78,6 +80,8 @@ class ItemManagementTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.nome', 'CADERNO AZUL')
             ->assertJsonPath('data.tipo_id', $this->typeId)
+            ->assertJsonPath('data.latitude', -25.5861102)
+            ->assertJsonPath('data.longitude', -48.5654793)
             ->json('data');
 
         $item = Item::findOrFail($created['id']);
@@ -95,4 +99,5 @@ class ItemManagementTest extends TestCase
 
         $this->assertSoftDeleted('item', ['id' => $item->id]);
     }
+
 }

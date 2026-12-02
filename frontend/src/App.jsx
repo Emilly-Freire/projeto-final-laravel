@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { ApiError, apiRequest, apiUrl, csrfCookie } from './api.js';
+import CampusMap from './CampusMap.jsx';
 import ItemsPage from './ItemsPage.jsx';
 
 function App() {
@@ -272,24 +273,10 @@ function AuthPanel({ onAuthenticated, authErrorMessage }) {
 }
 
 function DashboardPage({ user, items, onLogout }) {
-    const [cep, setCep] = useState('');
-    const [address, setAddress] = useState(null);
-    const [cepError, setCepError] = useState('');
-
-    const visibleItems = items;
-
-    async function lookupCep(event) {
-        event.preventDefault();
-        setAddress(null);
-        setCepError('');
-
-        try {
-            const result = await apiRequest(`/api/v1/cep/${encodeURIComponent(cep)}`);
-            setAddress(result.data);
-        } catch (requestError) {
-            setCepError(requestError.message);
-        }
-    }
+    const [selectedStatus, setSelectedStatus] = useState('all');
+    const visibleItems = selectedStatus === 'all'
+        ? items
+        : items.filter((item) => item.status === (selectedStatus === 'lost'));
 
     return (
         <>
@@ -301,33 +288,13 @@ function DashboardPage({ user, items, onLogout }) {
                 <button className="text-button" type="button" onClick={onLogout}>Sair</button>
             </section>
 
-            <section className="panel lookup-panel">
+            <section className="panel campus-panel">
                 <div>
                     <p className="eyebrow">Consulta externa</p>
-                    <h2>Encontre um endereço pelo CEP</h2>
-                    <p>Os dados são consultados no serviço ViaCEP pelo backend.</p>
+                    <h2>Mapa do IFPR - Campus Paranaguá</h2>
+                    <p>Use o mapa do OpenStreetMap para localizar onde um item foi encontrado no campus.</p>
                 </div>
-                <form className="cep-form" onSubmit={lookupCep}>
-                    <label htmlFor="cep">CEP</label>
-                    <div className="input-row">
-                        <input
-                            id="cep"
-                            value={cep}
-                            onChange={(event) => setCep(event.target.value)}
-                            inputMode="numeric"
-                            maxLength="9"
-                            placeholder="00000-000"
-                            required
-                        />
-                        <button className="primary-button" type="submit">Consultar</button>
-                    </div>
-                    {cepError && <p className="error" role="alert">{cepError}</p>}
-                    {address && (
-                        <p className="address-result" aria-live="polite">
-                            {address.logradouro}, {address.bairro} — {address.localidade}/{address.uf}
-                        </p>
-                    )}
-                </form>
+                <CampusMap />
             </section>
 
             <section className="items-section">
@@ -336,15 +303,26 @@ function DashboardPage({ user, items, onLogout }) {
                         <p className="eyebrow">Registros do sistema</p>
                         <h2>Itens cadastrados</h2>
                     </div>
-                    {user.role === 'ADMIN' && (
-                        <Link className="primary-button" to="/items">Gerenciar itens</Link>
-                    )}
+                    <div className="section-actions">
+                        <label className="filter">
+                            <span className="sr-only">Filtrar itens</span>
+                            <select value={selectedStatus} onChange={(event) => setSelectedStatus(event.target.value)}>
+                                <option value="all">Todos</option>
+                                <option value="lost">Perdidos</option>
+                                <option value="found">Achados</option>
+                            </select>
+                        </label>
+                        {user.role === 'ADMIN' && (
+                            <Link className="primary-button" to="/items">Gerenciar itens</Link>
+                        )}
+                    </div>
                 </div>
 
                 {visibleItems.length ? (
                     <div className="item-grid">
                         {visibleItems.slice(0, 6).map((item) => (
                             <article key={item.id} className="panel item-card">
+                                {item.foto_url && <img className="item-photo" src={item.foto_url} alt={`Foto de ${item.nome || item.tipo}`} />}
                                 <div className="item-card-heading">
                                     <span className="item-type">{item.tipo}</span>
                                     <span className={`badge ${item.status ? 'badge-lost' : 'badge-found'}`}>
@@ -357,11 +335,28 @@ function DashboardPage({ user, items, onLogout }) {
                                     <div><dt>Local</dt><dd>{item.local_achado}</dd></div>
                                     <div><dt>Data</dt><dd>{item.data_cadastro}</dd></div>
                                 </dl>
+                                {item.latitude !== null && item.latitude !== undefined
+                                    && item.longitude !== null && item.longitude !== undefined ? (
+                                        <a
+                                            className="map-link"
+                                            href={`https://www.openstreetmap.org/?mlat=${item.latitude}&mlon=${item.longitude}#map=18/${item.latitude}/${item.longitude}`}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                        >
+                                            Ver local no mapa
+                                        </a>
+                                    ) : (
+                                        <p className="map-location-missing">Ponto exato não marcado no mapa.</p>
+                                    )}
                             </article>
                         ))}
                     </div>
                 ) : (
-                    <p className="panel empty-state">Nenhum item cadastrado.</p>
+                    <p className="panel empty-state">
+                        {selectedStatus === 'all'
+                            ? 'Nenhum item cadastrado.'
+                            : `Nenhum item ${selectedStatus === 'lost' ? 'perdido' : 'achado'} cadastrado.`}
+                    </p>
                 )}
             </section>
         </>

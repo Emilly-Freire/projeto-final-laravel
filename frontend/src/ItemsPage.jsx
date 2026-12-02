@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiRequest, csrfCookie } from './api.js';
+import CampusMap from './CampusMap.jsx';
 
 function emptyItem() {
     return {
@@ -9,6 +10,8 @@ function emptyItem() {
         status: '1',
         data_cadastro: new Date().toISOString().slice(0, 10),
         local_achado: '',
+        latitude: '',
+        longitude: '',
         nome_achador: '',
         funcao_achador: '',
         foto: null,
@@ -23,6 +26,19 @@ function ItemsPage({ items, types, onItemsChanged }) {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
+
+    function selectMapLocation(location) {
+        setForm((current) => ({
+            ...current,
+            latitude: location.latitude.toFixed(7),
+            longitude: location.longitude.toFixed(7),
+            local_achado: current.local_achado || 'Local marcado no mapa',
+        }));
+    }
+
+    function clearMapLocation() {
+        setForm((current) => ({ ...current, latitude: '', longitude: '' }));
+    }
 
     useEffect(() => {
         if (!form.tipo_id && types.length) {
@@ -59,6 +75,8 @@ function ItemsPage({ items, types, onItemsChanged }) {
             status: item.status ? '1' : '0',
             data_cadastro: item.data_cadastro,
             local_achado: item.local_achado || '',
+            latitude: item.latitude == null ? '' : String(item.latitude),
+            longitude: item.longitude == null ? '' : String(item.longitude),
             nome_achador: item.nome_achador || '',
             funcao_achador: item.funcao_achador || '',
             foto: null,
@@ -178,7 +196,7 @@ function ItemsPage({ items, types, onItemsChanged }) {
                             <textarea name="descricao" value={form.descricao} onChange={updateField} maxLength="500" rows="3" />
                         </label>
                         <label>
-                            Local encontrado
+                            Local encontrado (ex.: biblioteca, bloco)
                             <input name="local_achado" value={form.local_achado} onChange={updateField} maxLength="100" required />
                         </label>
                         <label>
@@ -189,6 +207,26 @@ function ItemsPage({ items, types, onItemsChanged }) {
                             Função de quem encontrou
                             <input name="funcao_achador" value={form.funcao_achador} onChange={updateField} maxLength="100" required />
                         </label>
+                        <div className="form-span">
+                            <p className="map-field-label">Marque o ponto no mapa (opcional)</p>
+                            <CampusMap
+                                selectedLocation={{
+                                    latitude: form.latitude,
+                                    longitude: form.longitude,
+                                }}
+                                onLocationSelect={selectMapLocation}
+                            />
+                            {form.latitude && form.longitude && (
+                                <div className="map-selection">
+                                    <span>
+                                        Coordenadas: {form.latitude}, {form.longitude}
+                                    </span>
+                                    <button className="link-button" type="button" onClick={clearMapLocation}>
+                                        Remover marcação
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                         <label>
                             Foto (opcional, máximo 2 MB)
                             <input name="foto" type="file" accept="image/*" onChange={updateField} />
@@ -233,6 +271,19 @@ function ItemsPage({ items, types, onItemsChanged }) {
                                 <div><dt>Local</dt><dd>{item.local_achado}</dd></div>
                                 <div><dt>Data</dt><dd>{item.data_cadastro}</dd></div>
                             </dl>
+                            {item.latitude !== null && item.latitude !== undefined
+                                && item.longitude !== null && item.longitude !== undefined ? (
+                                    <a
+                                        className="map-link"
+                                        href={`https://www.openstreetmap.org/?mlat=${item.latitude}&mlon=${item.longitude}#map=18/${item.latitude}/${item.longitude}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        Ver local no mapa
+                                    </a>
+                                ) : (
+                                    <p className="map-location-missing">Ponto exato não marcado no mapa.</p>
+                                )}
                             <div className="item-actions">
                                 <button className="text-button" type="button" onClick={() => startEdit(item)}>Editar</button>
                                 <button className="danger-button" type="button" onClick={() => deleteItem(item)}>Excluir</button>

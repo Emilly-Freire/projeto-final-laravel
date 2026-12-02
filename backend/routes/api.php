@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Api\AddressLookupController;
+use App\Http\Controllers\Api\CampusLocationController;
 use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\SessionController;
 use App\Http\Middleware\EnsureUserIsAdmin;
@@ -15,8 +15,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/logout', [SessionController::class, 'destroy']);
         Route::get('/items', [ItemController::class, 'index']);
         Route::get('/types', [ItemController::class, 'types']);
-        Route::get('/cep/{cep}', AddressLookupController::class)
-            ->where('cep', '[0-9-]+');
+        Route::get('/campus/location', CampusLocationController::class);
 
         Route::middleware(EnsureUserIsAdmin::class)->group(function () {
             Route::post('/items', [ItemController::class, 'store']);

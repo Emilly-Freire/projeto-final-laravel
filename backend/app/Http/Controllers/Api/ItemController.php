@@ -83,6 +83,8 @@ class ItemController extends Controller
             'status' => (bool) $item->status,
             'data_cadastro' => $item->data_cadastro,
             'local_achado' => $item->local_achado,
+            'latitude' => $item->latitude === null ? null : (float) $item->latitude,
+            'longitude' => $item->longitude === null ? null : (float) $item->longitude,
             'nome_achador' => $item->nome_achador,
             'funcao_achador' => $item->funcao_achador,
             'tipo' => $item->tipo?->nome,

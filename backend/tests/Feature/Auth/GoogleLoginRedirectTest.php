@@ -31,4 +31,13 @@ class GoogleLoginRedirectTest extends TestCase
         $this->get('http://localhost:8000/auth/google')
             ->assertRedirect('https://accounts.google.com/');
     }
+
+    public function test_frontend_google_callback_handles_cancellation(): void
+    {
+        config(['services.frontend.url' => 'http://localhost:5173']);
+
+        $this->withSession(['google_login_flow' => 'frontend'])
+            ->get(route('google.callback').'?error=access_denied')
+            ->assertRedirect('http://localhost:5173/?auth_error=cancelled');
+    }
 }

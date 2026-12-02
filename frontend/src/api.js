@@ -24,7 +24,25 @@ export async function apiRequest(path, options = {}) {
         ...requestOptions,
     });
 
-    const payload = response.status === 204 ? null : await response.json();
+    let payload = null;
+    if (response.status !== 204) {
+        const responseBody = await response.text();
+        try {
+            payload = responseBody ? JSON.parse(responseBody) : null;
+        } catch (error) {
+            if (!(error instanceof SyntaxError)) {
+                throw error;
+            }
+
+            const detail = import.meta.env.DEV
+                ? responseBody.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 250)
+                : '';
+            throw new ApiError(
+                `O servidor enviou uma resposta JSON inválida (HTTP ${response.status}).${detail ? ` Detalhe: ${detail}` : ''}`,
+                response.status,
+            );
+        }
+    }
 
     if (!response.ok) {
         throw new ApiError(

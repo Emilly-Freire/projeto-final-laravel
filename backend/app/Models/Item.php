@@ -24,6 +24,8 @@ class Item extends Model implements AuditableContract
         'status',
         'data_cadastro',
         'local_achado',
+        'latitude',
+        'longitude',
         'nome_achador',
         'funcao_achador',
     ];

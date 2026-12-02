@@ -14,7 +14,7 @@
   "tags": [
     { "name": "Autenticação" },
     { "name": "Itens" },
-    { "name": "Endereços" }
+    { "name": "Localização do campus" }
   ],
   "paths": {
     "/auth/google": {
@@ -147,6 +147,8 @@
                           "status": { "type": "boolean" },
                           "data_cadastro": { "type": "string", "format": "date" },
                           "local_achado": { "type": "string" },
+                          "latitude": { "type": "number", "format": "double", "nullable": true },
+                          "longitude": { "type": "number", "format": "double", "nullable": true },
                           "tipo": { "type": "string", "nullable": true },
                           "foto_url": { "type": "string", "nullable": true }
                         }
@@ -258,38 +260,29 @@
         }
       }
     },
-    "/api/v1/cep/{cep}": {
+    "/api/v1/campus/location": {
       "get": {
-        "tags": ["Endereços"],
-        "summary": "Consultar CEP pela ViaCEP",
-        "description": "O backend consulta a ViaCEP e devolve os dados do endereço.",
+        "tags": ["Localização do campus"],
+        "summary": "Consultar o mapa do campus do IFPR Paranaguá",
+        "description": "O backend consulta o Nominatim do OpenStreetMap e mantém a localização do campus em cache por 30 dias.",
         "security": [{ "sessionCookie": [] }],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "cep",
-            "required": true,
-            "schema": { "type": "string", "pattern": "^[0-9-]+$" },
-            "example": "01001000"
-          }
-        ],
         "responses": {
           "200": {
-            "description": "Endereço encontrado.",
+            "description": "Localização do campus encontrada.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "data": { "$ref": "#/components/schemas/Endereco" }
+                    "data": { "$ref": "#/components/schemas/CampusLocation" }
                   }
                 }
               }
             }
           },
-          "404": { "description": "CEP não encontrado." },
-          "422": { "description": "CEP inválido." },
-          "502": { "description": "Serviço ViaCEP indisponível." }
+          "401": { "description": "Não autenticado." },
+          "404": { "description": "Campus não encontrado no OpenStreetMap." },
+          "502": { "description": "Serviço OpenStreetMap indisponível." }
         }
       }
     }
@@ -338,20 +331,20 @@
           "status": { "type": "boolean" },
           "data_cadastro": { "type": "string", "format": "date" },
           "local_achado": { "type": "string" },
+          "latitude": { "type": "number", "format": "double", "nullable": true },
+          "longitude": { "type": "number", "format": "double", "nullable": true },
           "nome_achador": { "type": "string" },
           "funcao_achador": { "type": "string" },
           "foto": { "type": "string", "format": "binary" }
         }
       },
-      "Endereco": {
+      "CampusLocation": {
         "type": "object",
         "properties": {
-          "cep": { "type": "string" },
-          "logradouro": { "type": "string" },
-          "complemento": { "type": "string" },
-          "bairro": { "type": "string" },
-          "localidade": { "type": "string" },
-          "uf": { "type": "string" }
+          "name": { "type": "string", "example": "IFPR - Campus Paranaguá" },
+          "latitude": { "type": "number", "format": "double", "example": -25.5861102 },
+          "longitude": { "type": "number", "format": "double", "example": -48.5654793 },
+          "osm_url": { "type": "string", "format": "uri" }
         }
       }
     },
